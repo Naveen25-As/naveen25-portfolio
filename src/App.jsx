@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import emailjs from '@emailjs/browser';
 import { motion } from 'framer-motion';
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, Github, Linkedin, Mail,
@@ -179,38 +180,169 @@ function Journey() {
   </section>;
 }
 
+
 function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [notice, setNotice] = useState('');
-  function submit(e) {
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+
+  const [status, setStatus] = useState('idle');
+
+  const SERVICE_ID = 'service_b4pox77';
+  const TEMPLATE_ID = 'template_f44qpxw';
+  const PUBLIC_KEY = '_y2qMSBGY--2uNJYH';
+
+  async function submit(e) {
     e.preventDefault();
-    const subject = encodeURIComponent(`Portfolio enquiry from ${form.name}`);
-    const body = encodeURIComponent(`${form.message}\n\nFrom: ${form.name}\nEmail: ${form.email}`);
-    window.location.href = `mailto:YOUR_EMAIL@example.com?subject=${subject}&body=${body}`;
-    setNotice('Your email app should open with the message ready. Update the email address in src/App.jsx first.');
+
+    setStatus('sending');
+
+    try {
+      await emailjs.send(
+        SERVICE_ID,
+        TEMPLATE_ID,
+        {
+          from_name: form.name,
+          from_email: form.email,
+          subject: form.subject,
+          message: form.message
+        },
+        PUBLIC_KEY
+      );
+
+      setStatus('success');
+
+      setForm({
+        name: '',
+        email: '',
+        subject: '',
+        message: ''
+      });
+
+    } catch (error) {
+console.error('EmailJS Error:', error);
+console.error('Error Status:', error.status);
+console.error('Error Text:', error.text);
+      setStatus('error');
+    }
   }
-  return <section className="section contact-section" id="contact">
-    <div className="section-number">05 <span>— GET IN TOUCH</span></div>
-    <div className="contact-layout">
-      <div>
-        <SectionHeading eyebrow="HAVE A PROJECT OR OPPORTUNITY?" title={<>Let's make<br/><em>something matter.</em></>}/>
-        <p className="contact-intro">I'm always interested in connecting with people, learning about opportunities and discussing ideas around software and technology.</p>
-        <div className="social-links">
-          <a href="https://github.com/Naveen25-As" target="_blank" rel="noreferrer"><Github size={18}/> GitHub <ArrowUpRight size={15}/></a>
-          <a href="https://linkedin.com/in/naveen-asundi-0a75b739/" target="_blank" rel="noreferrer"><Linkedin size={18}/> LinkedIn <ArrowUpRight size={15}/></a>
-          <a href="mailto:YOUR_EMAIL@example.com"><Mail size={18}/> Email <ArrowUpRight size={15}/></a>
-        </div>
+
+  return (
+    <section className="section contact-section" id="contact">
+
+      <div className="section-number">
+        05 <span>— GET IN TOUCH</span>
       </div>
-      <form className="contact-form" onSubmit={submit}>
-        <label>Your name<input required value={form.name} onChange={e => setForm({...form, name:e.target.value})} placeholder="How should I call you?"/></label>
-        <label>Your email<input required type="email" value={form.email} onChange={e => setForm({...form, email:e.target.value})} placeholder="you@example.com"/></label>
-        <label>Message<textarea required rows="4" value={form.message} onChange={e => setForm({...form, message:e.target.value})} placeholder="Tell me a little about it..."/></label>
-        <button className="button button-primary" type="submit">Send a message <ArrowUpRight size={17}/></button>
-        {notice && <p className="form-notice">{notice}</p>}
-        <small>Before publishing, replace YOUR_EMAIL@example.com with your professional email.</small>
-      </form>
-    </div>
-  </section>;
+
+      <div className="contact-layout">
+
+        <div>
+          <SectionHeading
+            eyebrow="HAVE A PROJECT OR OPPORTUNITY?"
+            title={<>Let's make<br/><em>something matter.</em></>}
+          />
+
+          <p className="contact-intro">
+            I'm always interested in connecting with people,
+            learning about opportunities and discussing ideas
+            around software and technology.
+          </p>
+
+          <div className="social-links">
+
+            <a href="https://github.com/Naveen25-As"
+              target="_blank" rel="noreferrer">
+              <Github size={18}/> GitHub <ArrowUpRight size={15}/>
+            </a>
+
+            <a href="https://linkedin.com/in/naveen-asundi-0a75b739/"
+              target="_blank" rel="noreferrer">
+              <Linkedin size={18}/> LinkedIn <ArrowUpRight size={15}/>
+            </a>
+
+            <a href="mailto:naveenasundi03@gmail.com">
+              <Mail size={18}/> Email <ArrowUpRight size={15}/>
+            </a>
+
+          </div>
+        </div>
+
+        <form className="contact-form" onSubmit={submit}>
+
+          <label>
+            Your name
+            <input
+              required
+              value={form.name}
+              onChange={e => setForm({...form, name:e.target.value})}
+              placeholder="How should I call you?"
+            />
+          </label>
+
+          <label>
+            Your email
+            <input
+              required
+              type="email"
+              value={form.email}
+              onChange={e => setForm({...form, email:e.target.value})}
+              placeholder="you@example.com"
+            />
+          </label>
+
+          <label>
+            Subject
+            <input
+              required
+              value={form.subject}
+              onChange={e => setForm({...form, subject:e.target.value})}
+              placeholder="What would you like to discuss?"
+            />
+          </label>
+
+          <label>
+            Message
+            <textarea
+              required
+              rows="4"
+              value={form.message}
+              onChange={e => setForm({...form, message:e.target.value})}
+              placeholder="Tell me a little about it..."
+            />
+          </label>
+
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={status === 'sending'}
+          >
+            {status === 'sending'
+              ? 'Sending...'
+              : 'Send a message'}
+
+            <ArrowUpRight size={17}/>
+          </button>
+
+          {status === 'success' && (
+            <p className="form-notice">
+              ✓ Message sent successfully! I'll get back to you soon.
+            </p>
+          )}
+
+          {status === 'error' && (
+            <p className="form-notice">
+              ✕ Something went wrong. Please try again.
+            </p>
+          )}
+
+        </form>
+
+      </div>
+    </section>
+  );
 }
 
 function Footer() {
