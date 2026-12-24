@@ -258,7 +258,7 @@ console.error('Error Text:', error.text);
               <Github size={18}/> GitHub <ArrowUpRight size={15}/>
             </a>
 
-            <a href="https://linkedin.com/in/naveen-asundi-0a75b739/"
+            <a href="https://linkedin.com/in/naveen-asundi-0a75b7395/"
               target="_blank" rel="noreferrer">
               <Linkedin size={18}/> LinkedIn <ArrowUpRight size={15}/>
             </a>
